@@ -4,29 +4,34 @@ classdef AGOEA < ALGORITHM
     methods
         function main(Algorithm,Problem)
            %% Population initialization
-           Firstscore = zeros(1,Problem.D);
-           isBinary = strcmp(Problem.encoding,'binary');
-           if isBinary 
-               Dec = ones(Problem.D,Problem.D);
-               Mask       = eye(Problem.D);
-               Population = Problem.Evaluation(Dec.*Mask);
-               Firstscore = Firstscore + NDSort([Population.objs,Population.cons],inf);
-               Firstscore = Firstscore/max(Firstscore);
-           end   
-
-           Dec  = unifrnd(repmat(Problem.lower,Problem.N,1),repmat(Problem.upper,Problem.N,1)); 
-           Mask = zeros(Problem.N,Problem.D);
-           if isBinary   
-                for i = 1 : Problem.N
-                    Mask(i,TournamentSelection(2,ceil(rand*Problem.D),Firstscore)) = 1;
-                end
-            else
-                count = ones(1,Problem.D);
-                for i = 1 : Problem.N
-                    Mask(i,TournamentSelection(2,ceil(rand*Problem.D),count)) = 1;
-                    count(Mask(i,:)==1) = count(Mask(i,:)==1)+1;
-                end
+           %% When the test problem is a real-world problem
+           % Firstscore = zeros(1,Problem.D);
+           % real = ~strcmp(Problem.encoding,'binary');
+           % for i = 1 : 4*real
+           %     if real
+           %         Dec = unifrnd(repmat(Problem.lower,Problem.D,1),repmat(Problem.upper,Problem.D,1));
+           %      else
+           %         Dec = ones(Problem.D,Problem.D);
+           %      end
+           %      Mask       = eye(Problem.D);
+           %      Population = Problem.Evaluation(Dec.*Mask);
+           %      Firstscore = Firstscore + NDSort([Population.objs,Population.cons],inf);
+           % end
+           % Firstscore = Firstscore/max(Firstscore);
+           % Dec  = unifrnd(repmat(Problem.lower,Problem.N,1),repmat(Problem.upper,Problem.N,1)); 
+           % Mask = zeros(Problem.N,Problem.D);
+           % for i = 1 : Problem.N
+           %     Mask(i,TournamentSelection(2,ceil(rand*Problem.D),Firstscore)) = 1;
+           % end
+           
+            Dec   = unifrnd(repmat(Problem.lower,Problem.N,1),repmat(Problem.upper,Problem.N,1)); 
+            Mask  = zeros(Problem.N,Problem.D);
+            count = ones(1,Problem.D);
+            for i = 1 : Problem.N
+                Mask(i,TournamentSelection(2,ceil(rand*Problem.D),count)) = 1;
+                count(Mask(i,:)==1) = count(Mask(i,:)==1)+1;
             end
+
             Population  = Problem.Evaluation(Dec.*Mask);
            
             Glock       = false(1,Problem.D);
